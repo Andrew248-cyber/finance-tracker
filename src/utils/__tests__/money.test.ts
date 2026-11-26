@@ -2,6 +2,7 @@ import {
   MAX_AMOUNT_CENTS,
   centsToInputString,
   formatCents,
+  formatCompactCents,
   parseAmountToCents,
   percentOf,
   sumCents,
@@ -117,5 +118,25 @@ describe('percentOf', () => {
   it('returns 0 instead of NaN/Infinity when whole is 0', () => {
     expect(percentOf(0, 0)).toBe(0);
     expect(percentOf(100, 0)).toBe(0);
+  });
+});
+
+describe('formatCompactCents', () => {
+  test.each([
+    [0, '$0'],
+    [85000, '$850'],
+    [99949, '$999'],
+    [100000, '$1k'],
+    [125000, '$1.3k'],
+    [250000, '$2.5k'],
+    [2500000, '$25k'],
+    [99990000, '$999.9k'],
+    [99996000, '$1M'], // rounds up into the next unit, never "$1000k"
+    [99950, '$1k'], // $999.50 rounds to $1,000
+    [100000000, '$1M'],
+    [150000000, '$1.5M'],
+    [-125000, '-$1.3k'],
+  ])('%p -> %p', (cents, expected) => {
+    expect(formatCompactCents(cents)).toBe(expected);
   });
 });

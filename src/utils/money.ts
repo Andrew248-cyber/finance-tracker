@@ -79,6 +79,27 @@ export function formatCents(cents: Cents, options: FormatOptions = {}): string {
 }
 
 /**
+ * Short labels for chart axes, where space is tight:
+ * 85000 -> "$850", 125000 -> "$1.3k", 2500000 -> "$25k", 150000000 -> "$1.5M".
+ * Integer math only, so results are identical on every device.
+ */
+export function formatCompactCents(cents: Cents): string {
+  assertIntegerCents(cents);
+  const sign = cents < 0 ? '-' : '';
+  const abs = Math.abs(cents);
+  const withTenths = (tenths: number, suffix: string) =>
+    `${sign}$${Math.floor(tenths / 10)}${tenths % 10 === 0 ? '' : `.${tenths % 10}`}${suffix}`;
+
+  const dollars = Math.round(abs / 100);
+  if (dollars < 1000) return `${sign}$${dollars}`;
+
+  const thousandTenths = Math.round(abs / 10_000); // 1 tenth of $1k = $100 = 10,000 cents
+  if (thousandTenths < 10_000) return withTenths(thousandTenths, 'k');
+
+  return withTenths(Math.round(abs / 10_000_000), 'M'); // 1 tenth of $1M = 10,000,000 cents
+}
+
+/**
  * Cents -> plain editable text for pre-filling a form: 1250 -> "12.50".
  * No "$" or commas, so it round-trips through parseAmountToCents.
  */
