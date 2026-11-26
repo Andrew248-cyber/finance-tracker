@@ -71,6 +71,12 @@ export function addDays(iso: IsoDate, days: number): IsoDate {
   return `${shifted.getUTCFullYear()}-${pad2(shifted.getUTCMonth() + 1)}-${pad2(shifted.getUTCDate())}`;
 }
 
+/** Days left in the month, counting today: Nov 26 -> 5 (26, 27, 28, 29, 30). */
+export function daysLeftInMonth(today: IsoDate): number {
+  const { year, month, day } = parseParts(today);
+  return daysInMonth(year, month) - day + 1;
+}
+
 export function monthKeyOf(iso: IsoDate): MonthKey {
   return iso.slice(0, 7);
 }

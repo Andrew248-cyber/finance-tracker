@@ -42,6 +42,10 @@ export default function RootLayout() {
             name="transaction/[id]"
             options={{ presentation: 'modal', title: 'Edit transaction', headerLeft: cancelButton }}
           />
+          <Stack.Screen
+            name="budget/[categoryId]"
+            options={{ presentation: 'modal', title: 'Budget', headerLeft: cancelButton }}
+          />
         </Stack>
       </FinanceGate>
     </FinanceProvider>

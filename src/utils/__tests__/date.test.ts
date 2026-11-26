@@ -3,6 +3,7 @@ import {
   addMonths,
   currentMonthKey,
   daysInMonth,
+  daysLeftInMonth,
   formatDisplayDate,
   formatMonthLabel,
   formatMonthShort,
@@ -134,5 +135,14 @@ describe('formatRelativeDay', () => {
     expect(formatRelativeDay('2026-11-25', '2026-11-26')).toBe('Yesterday');
     expect(formatRelativeDay('2026-12-31', '2027-01-01')).toBe('Yesterday'); // across a year boundary
     expect(formatRelativeDay('2026-11-24', '2026-11-26')).toBe('Nov 24, 2026');
+  });
+});
+
+describe('daysLeftInMonth', () => {
+  it('counts today through the last day of the month', () => {
+    expect(daysLeftInMonth('2026-11-26')).toBe(5);
+    expect(daysLeftInMonth('2026-11-30')).toBe(1);
+    expect(daysLeftInMonth('2026-11-01')).toBe(30);
+    expect(daysLeftInMonth('2024-02-01')).toBe(29); // leap year
   });
 });
