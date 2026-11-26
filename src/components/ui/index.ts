@@ -1,5 +1,6 @@
 // "Barrel" file: lets screens write `import { Button, Card } from '@/components/ui'`.
-export { AppText } from './AppText';
+export { AppText, type TextColor } from './AppText';
+export { netAmountColor } from './amountColor';
 export { Banner } from './Banner';
 export { Button } from './Button';
 export { Card } from './Card';

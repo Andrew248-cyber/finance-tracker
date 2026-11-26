@@ -5,7 +5,6 @@ import {
   formatCompactCents,
   parseAmountToCents,
   percentOf,
-  sumCents,
 } from '../money';
 
 describe('parseAmountToCents', () => {
@@ -94,13 +93,6 @@ describe('centsToInputString', () => {
     for (const cents of [1, 99, 100, 1234, 987654321]) {
       expect(parseAmountToCents(centsToInputString(cents))).toEqual({ ok: true, data: cents });
     }
-  });
-});
-
-describe('sumCents', () => {
-  it('sums integers exactly', () => {
-    expect(sumCents([10, 20])).toBe(30); // vs 0.1 + 0.2 = 0.30000000000000004 in dollars
-    expect(sumCents([])).toBe(0);
   });
 });
 

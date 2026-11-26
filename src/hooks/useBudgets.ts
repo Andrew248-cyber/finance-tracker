@@ -4,7 +4,7 @@ import type { ExpenseCategoryId } from '@/constants/categories';
 import { buildBudgetOverview, dailyAllowance } from '@/services/budgets';
 import type { Budget } from '@/types/finance';
 import { err, ok, type Result } from '@/types/result';
-import { daysLeftInMonth, monthKeyOf, todayIso } from '@/utils/date';
+import { currentMonthKey, daysLeftInMonth, todayIso } from '@/utils/date';
 import { validateBudgetAmount } from '@/validation/budget';
 import { useFinance, useFinanceData } from './useFinance';
 
@@ -14,11 +14,14 @@ export type SaveBudgetError = { kind: 'validation'; message: string } | { kind: 
 export function useBudgets() {
   const { apply } = useFinance();
   const { budgets, transactions } = useFinanceData();
-  const today = todayIso();
-  const month = monthKeyOf(today);
+  // Each value comes from its own call rather than a shared `today` variable.
+  // The React Compiler can't see types, so it assumes a function receiving
+  // `today` might mutate it, and anything derived from it (like `month`)
+  // could then change after being memoized. Independent calls avoid that.
+  const month = currentMonthKey();
+  const daysLeft = daysLeftInMonth(todayIso());
 
   const overview = useMemo(() => buildBudgetOverview(budgets, transactions, month), [budgets, transactions, month]);
-  const daysLeft = daysLeftInMonth(today);
 
   const getBudget = useCallback(
     (categoryId: ExpenseCategoryId): Budget | undefined => budgets.find((b) => b.categoryId === categoryId),

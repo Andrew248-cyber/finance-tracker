@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppText, netAmountColor, type TextColor } from '@/components/ui';
 import type { MonthSummary } from '@/services/summary';
 import { colors, spacing } from '@/theme';
 import { formatMonthLabel } from '@/utils/date';
@@ -33,14 +33,14 @@ export function MonthlyTable({ months }: { months: MonthSummary[] }) {
           </AppText>
           <Cell value={formatCents(m.incomeCents)} color="income" />
           <Cell value={formatCents(m.expenseCents)} color="primary" />
-          <Cell value={formatCents(m.netCents, { showPlus: true })} color={m.netCents < 0 ? 'expense' : 'income'} />
+          <Cell value={formatCents(m.netCents, { showPlus: true })} color={netAmountColor(m.netCents)} />
         </View>
       ))}
     </View>
   );
 }
 
-function Cell({ value, color }: { value: string; color: 'income' | 'primary' | 'expense' }) {
+function Cell({ value, color }: { value: string; color: TextColor }) {
   return (
     <AppText variant="caption" color={color} style={styles.numCol} numberOfLines={1} adjustsFontSizeToFit>
       {value}

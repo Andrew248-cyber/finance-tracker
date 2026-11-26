@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Card, ProgressBar } from '@/components/ui';
+import { AppText, Card, netAmountColor, ProgressBar, type TextColor } from '@/components/ui';
 import { CategoryBadge } from '@/components/transactions/CategoryBadge';
 import { CATEGORIES } from '@/constants/categories';
 import type { CategorySpending, MonthSummary, SpendingComparison } from '@/services/summary';
@@ -30,7 +30,7 @@ export function MonthSummaryCard({ summary, previousMonth, comparison, topCatego
         <Figure
           label="Net"
           value={formatCents(summary.netCents, { showPlus: true })}
-          color={summary.netCents >= 0 ? 'income' : 'expense'}
+          color={netAmountColor(summary.netCents)}
         />
       </View>
 
@@ -70,7 +70,7 @@ function describeChange({ differenceCents, percentChange }: SpendingComparison, 
   return `${formatCents(Math.abs(differenceCents))} ${direction} than ${previousLabel} (${Math.abs(percentChange)}%).`;
 }
 
-function Figure({ label, value, color }: { label: string; value: string; color: 'income' | 'primary' | 'expense' }) {
+function Figure({ label, value, color }: { label: string; value: string; color: TextColor }) {
   return (
     <View style={styles.figure}>
       <AppText variant="caption" color="muted">

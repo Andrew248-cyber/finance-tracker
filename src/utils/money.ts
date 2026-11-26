@@ -110,10 +110,6 @@ export function centsToInputString(cents: Cents): string {
   return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
 }
 
-export function sumCents(values: readonly Cents[]): Cents {
-  return values.reduce((total, value) => total + value, 0);
-}
-
 /**
  * Integer percentage of `part` relative to `whole`, rounded to the nearest
  * whole percent. Returns 0 when `whole` is 0 (avoids division by zero / NaN).

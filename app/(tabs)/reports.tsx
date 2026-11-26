@@ -5,7 +5,7 @@ import { FinanceBanners } from '@/components/app/FinanceBanners';
 import { CategoryBreakdown } from '@/components/charts/CategoryBreakdown';
 import { IncomeExpenseChart } from '@/components/charts/IncomeExpenseChart';
 import { MonthlyTable } from '@/components/reports/MonthlyTable';
-import { AppText, Card, EmptyState, Screen, SegmentedControl } from '@/components/ui';
+import { AppText, Card, EmptyState, netAmountColor, Screen, SegmentedControl, type TextColor } from '@/components/ui';
 import { useReports } from '@/hooks/useReports';
 import type { ReportRange } from '@/services/reports';
 import { colors, radii, spacing } from '@/theme';
@@ -58,7 +58,7 @@ export default function ReportsScreen() {
           <Figure
             label="Net"
             value={formatCents(report.totals.netCents, { showPlus: true })}
-            color={report.totals.netCents < 0 ? 'expense' : 'income'}
+            color={netAmountColor(report.totals.netCents)}
           />
         </View>
         <View style={styles.figures}>
@@ -120,7 +120,7 @@ export default function ReportsScreen() {
   );
 }
 
-function Figure({ label, value, color }: { label: string; value: string; color: 'income' | 'primary' | 'expense' }) {
+function Figure({ label, value, color }: { label: string; value: string; color: TextColor }) {
   return (
     <View style={styles.figure}>
       <AppText variant="caption" color="muted" numberOfLines={1}>

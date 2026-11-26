@@ -14,9 +14,11 @@ import { colors } from '@/theme';
 // rather than using the navigator's `color` arg, whose ColorValue type is
 // wider than what the icon library accepts.
 function tabIcon(outline: IconName, filled: IconName) {
-  return ({ size, focused }: { size: number; focused: boolean }) => (
-    <Icon name={focused ? filled : outline} size={size} color={focused ? colors.primary : colors.textMuted} />
-  );
+  // A named function (not an anonymous arrow) so React DevTools and error
+  // stack traces show "TabIcon" instead of "Anonymous".
+  return function TabIcon({ size, focused }: { size: number; focused: boolean }) {
+    return <Icon name={focused ? filled : outline} size={size} color={focused ? colors.primary : colors.textMuted} />;
+  };
 }
 
 const addTransactionButton = () => (

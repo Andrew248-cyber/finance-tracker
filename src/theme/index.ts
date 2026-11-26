@@ -13,14 +13,14 @@ export const colors = {
 
   textPrimary: '#0F172A',
   textSecondary: '#475569',
-  textMuted: '#64748B',
+  textMuted: '#5B6B80', // darkened in Phase 7: was 4.2:1 on grey, now >= 4.8:1 (WCAG AA)
   textOnPrimary: '#FFFFFF',
 
   primary: '#2563EB',
   primaryPressed: '#1D4ED8',
 
   income: '#15803D',
-  expense: '#DC2626',
+  expense: '#B91C1C', // darkened in Phase 7: was 3.95:1 on expenseSoft, now 5.3:1
   warning: '#B45309',
 
   incomeSoft: '#DCFCE7',
@@ -63,6 +63,3 @@ export const typography = {
   // exact keys/literal values for autocomplete. A typo like fontWeight: 'bolder'
   // becomes a compile error here instead of a silent no-op on device.
 } satisfies Record<string, TextStyle>;
-
-export const theme = { colors, spacing, radii, typography } as const;
-export type Theme = typeof theme;

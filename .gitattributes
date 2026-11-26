@@ -1,0 +1,6 @@
+# Store text files with LF line endings in git on every OS. Stops the
+# "LF will be replaced by CRLF" warnings on Windows and keeps diffs clean.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary

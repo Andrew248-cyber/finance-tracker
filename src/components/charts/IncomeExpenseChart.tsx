@@ -34,12 +34,16 @@ export function IncomeExpenseChart({ months, maxCents, selectedMonth, onSelectMo
   return (
     <View>
       <View style={styles.chartRow}>
-        {/* Y-axis labels */}
+        {/* Y-axis labels. Each sits in a ZERO-height View placed exactly at its
+            gridline; justifyContent: 'center' then centers the text on that line,
+            however tall the text is (including with large accessibility fonts). */}
         <View style={[styles.axis, { height: CHART_HEIGHT }]}>
           {ticks.map((t) => (
-            <AppText key={t} variant="caption" color="muted" style={styles.axisLabel} numberOfLines={1}>
-              {formatCompactCents(Math.round(t))}
-            </AppText>
+            <View key={t} style={[styles.tickAnchor, { bottom: tickPosition(t, maxCents) }]}>
+              <AppText variant="caption" color="muted" style={styles.axisLabel} numberOfLines={1}>
+                {formatCompactCents(Math.round(t))}
+              </AppText>
+            </View>
           ))}
         </View>
 
@@ -47,10 +51,7 @@ export function IncomeExpenseChart({ months, maxCents, selectedMonth, onSelectMo
         <View style={[styles.plot, { height: CHART_HEIGHT }]}>
           {/* Gridlines (decorative, behind the bars) */}
           {ticks.map((t) => (
-            <View
-              key={t}
-              style={[styles.gridline, { bottom: maxCents > 0 ? `${(t / maxCents) * 100}%` : 0 }]}
-            />
+            <View key={t} style={[styles.gridline, { bottom: tickPosition(t, maxCents) }]} />
           ))}
 
           {months.map((m) => {
@@ -91,6 +92,11 @@ export function IncomeExpenseChart({ months, maxCents, selectedMonth, onSelectMo
   );
 }
 
+/** Shared by gridlines and labels so they can never drift apart. */
+function tickPosition(valueCents: number, maxCents: number): `${number}%` {
+  return maxCents > 0 ? `${(valueCents / maxCents) * 100}%` : '0%';
+}
+
 function Bar({ valueCents, maxCents, color }: { valueCents: number; maxCents: number; color: string }) {
   const percent = maxCents > 0 ? (valueCents / maxCents) * 100 : 0;
   return (
@@ -105,8 +111,11 @@ function Bar({ valueCents, maxCents, color }: { valueCents: number; maxCents: nu
 }
 
 const styles = StyleSheet.create({
-  chartRow: { flexDirection: 'row' },
-  axis: { width: AXIS_WIDTH, justifyContent: 'space-between', paddingRight: spacing.xs },
+  // Vertical padding leaves room for the top/bottom labels, which extend half
+  // their height beyond the plot area now that they're centered on gridlines.
+  chartRow: { flexDirection: 'row', paddingTop: spacing.sm },
+  axis: { width: AXIS_WIDTH, paddingRight: spacing.xs },
+  tickAnchor: { position: 'absolute', left: 0, right: spacing.xs, height: 0, justifyContent: 'center' },
   axisLabel: { textAlign: 'right', fontVariant: ['tabular-nums'] },
   plot: { flex: 1, flexDirection: 'row', alignItems: 'flex-end' },
   gridline: {
@@ -128,6 +137,6 @@ const styles = StyleSheet.create({
   },
   columnSelected: { backgroundColor: colors.surfaceMuted },
   bar: { flex: 1, maxWidth: 14, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  xAxis: { flexDirection: 'row', marginLeft: AXIS_WIDTH, marginTop: spacing.xs },
+  xAxis: { flexDirection: 'row', marginLeft: AXIS_WIDTH, marginTop: spacing.sm },
   xLabel: { flex: 1 },
 });

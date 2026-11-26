@@ -4,7 +4,7 @@ import { SectionList, StyleSheet, View } from 'react-native';
 
 import { FinanceBanners } from '@/components/app/FinanceBanners';
 import { TransactionRow } from '@/components/transactions/TransactionRow';
-import { AppText, EmptyState, SearchField, SegmentedControl } from '@/components/ui';
+import { AppText, EmptyState, netAmountColor, SearchField, SegmentedControl } from '@/components/ui';
 import { useTransactions } from '@/hooks/useTransactions';
 import { filterTransactions, groupByDay, type TypeFilter } from '@/services/transactions';
 import { colors, radii, spacing } from '@/theme';
@@ -78,7 +78,7 @@ export default function TransactionsScreen() {
           <AppText variant="label" color="secondary">
             {section.title}
           </AppText>
-          <AppText variant="caption" color={section.netCents >= 0 ? 'income' : 'muted'}>
+          <AppText variant="caption" color={netAmountColor(section.netCents)}>
             {formatCents(section.netCents, { showPlus: true })}
           </AppText>
         </View>
