@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useState, type Ref } from 'react';
+import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { colors, radii, spacing, typography } from '@/theme';
 import { AppText } from './AppText';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
+  ref?: Ref<TextInputInstance>;
   /** Validation message. When set, the field turns red and the message is announced. */
   error?: string | null;
   /** Helper text shown when there's no error, e.g. "Format: YYYY-MM-DD". */

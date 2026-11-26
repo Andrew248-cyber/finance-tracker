@@ -1,6 +1,6 @@
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 
-import { Icon, type IconName } from '@/components/ui';
+import { HeaderButton, Icon, type IconName } from '@/components/ui';
 import { colors } from '@/theme';
 
 /**
@@ -19,6 +19,10 @@ function tabIcon(outline: IconName, filled: IconName) {
   );
 }
 
+const addTransactionButton = () => (
+  <HeaderButton icon="add" accessibilityLabel="Add transaction" onPress={() => router.push('/transaction/new')} />
+);
+
 export default function TabsLayout() {
   return (
     <Tabs
@@ -35,7 +39,11 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: tabIcon('home-outline', 'home') }} />
       <Tabs.Screen
         name="transactions"
-        options={{ title: 'Transactions', tabBarIcon: tabIcon('list-outline', 'list') }}
+        options={{
+          title: 'Transactions',
+          tabBarIcon: tabIcon('list-outline', 'list'),
+          headerRight: addTransactionButton,
+        }}
       />
       <Tabs.Screen name="budgets" options={{ title: 'Budgets', tabBarIcon: tabIcon('wallet-outline', 'wallet') }} />
       <Tabs.Screen

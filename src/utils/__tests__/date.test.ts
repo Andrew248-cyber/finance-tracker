@@ -6,6 +6,7 @@ import {
   formatDisplayDate,
   formatMonthLabel,
   formatMonthShort,
+  formatRelativeDay,
   isLeapYear,
   isValidIsoDate,
   isValidMonthKey,
@@ -124,5 +125,14 @@ describe('formatting', () => {
     expect(formatMonthShort('2026-01')).toBe('Jan');
     expect(formatDisplayDate('2026-11-26')).toBe('Nov 26, 2026');
     expect(formatDisplayDate('2026-01-05')).toBe('Jan 5, 2026');
+  });
+});
+
+describe('formatRelativeDay', () => {
+  it('labels today, yesterday, and falls back to a full date', () => {
+    expect(formatRelativeDay('2026-11-26', '2026-11-26')).toBe('Today');
+    expect(formatRelativeDay('2026-11-25', '2026-11-26')).toBe('Yesterday');
+    expect(formatRelativeDay('2026-12-31', '2027-01-01')).toBe('Yesterday'); // across a year boundary
+    expect(formatRelativeDay('2026-11-24', '2026-11-26')).toBe('Nov 24, 2026');
   });
 });

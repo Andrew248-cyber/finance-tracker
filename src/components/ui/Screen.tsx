@@ -32,6 +32,8 @@ export function Screen({ children, scroll = true, contentStyle }: ScreenProps) {
       // Taps on buttons work even while the keyboard is open.
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      // iOS: adds bottom inset while the keyboard is open so focused inputs can scroll into view.
+      automaticallyAdjustKeyboardInsets
     >
       {inner}
     </ScrollView>

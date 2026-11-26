@@ -104,6 +104,13 @@ export function formatMonthShort(monthKey: MonthKey): string {
   return MONTH_NAMES_SHORT[month - 1] ?? '???';
 }
 
+/** "Today", "Yesterday", or "Nov 26, 2026". `today` is passed in so this stays pure/testable. */
+export function formatRelativeDay(iso: IsoDate, today: IsoDate): string {
+  if (iso === today) return 'Today';
+  if (iso === addDays(today, -1)) return 'Yesterday';
+  return formatDisplayDate(iso);
+}
+
 /** "2026-11-26" -> "Nov 26, 2026" */
 export function formatDisplayDate(iso: IsoDate): string {
   const { year, month, day } = parseParts(iso);
