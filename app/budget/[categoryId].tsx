@@ -6,6 +6,7 @@ import { CategoryBadge } from '@/components/transactions/CategoryBadge';
 import { AppText, Banner, Button, Card, EmptyState, Screen, TextField } from '@/components/ui';
 import { CATEGORIES, isExpenseCategoryId, type ExpenseCategoryId } from '@/constants/categories';
 import { useBudgets } from '@/hooks/useBudgets';
+import { useConfirmDiscard } from '@/hooks/useConfirmDiscard';
 import { spacing } from '@/theme';
 import { formatMonthLabel } from '@/utils/date';
 import { centsToInputString, formatCents } from '@/utils/money';
@@ -40,7 +41,10 @@ function BudgetEditor({ categoryId }: { categoryId: ExpenseCategoryId }) {
   const { label } = CATEGORIES[categoryId];
   const spent = spentThisMonth(categoryId);
 
-  const [amountText, setAmountText] = useState(() => (existing ? centsToInputString(existing.monthlyLimitCents) : ''));
+  const [initialAmount] = useState(() => (existing ? centsToInputString(existing.monthlyLimitCents) : ''));
+  const [amountText, setAmountText] = useState(initialAmount);
+  // Prompts before leaving with an unsaved amount (Cancel, swipe-down, Android back).
+  const { leave } = useConfirmDiscard(amountText !== initialAmount);
   const [error, setError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,7 +55,7 @@ function BudgetEditor({ categoryId }: { categoryId: ExpenseCategoryId }) {
     setSaveError(null);
     const result = await setBudget(categoryId, amountText);
     setBusy(false);
-    if (result.ok) router.back();
+    if (result.ok) leave(() => router.back());
     else if (result.error.kind === 'validation') setError(result.error.message);
     else setSaveError(result.error.message);
   }
@@ -66,7 +70,7 @@ function BudgetEditor({ categoryId }: { categoryId: ExpenseCategoryId }) {
           setBusy(true);
           const result = await removeBudget(categoryId);
           setBusy(false);
-          if (result.ok) router.back();
+          if (result.ok) leave(() => router.back());
           else setSaveError(result.error.message);
         },
       },

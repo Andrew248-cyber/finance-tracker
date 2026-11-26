@@ -3,11 +3,13 @@ import { StyleSheet, View, type TextInputInstance } from 'react-native';
 
 import { AppText, Banner, Button, Chip, Screen, SegmentedControl, TextField } from '@/components/ui';
 import { isExpenseCategoryId, isIncomeCategoryId, type CategoryId } from '@/constants/categories';
+import { useConfirmDiscard } from '@/hooks/useConfirmDiscard';
 import type { SaveTransactionError } from '@/hooks/useTransactions';
 import { spacing } from '@/theme';
 import type { TransactionType } from '@/types/finance';
 import type { Result } from '@/types/result';
 import { addDays, todayIso } from '@/utils/date';
+import { hasChanges } from '@/utils/object';
 import {
   MAX_DESCRIPTION_LENGTH,
   type TransactionField,
@@ -36,8 +38,12 @@ interface TransactionFormProps {
   onSubmit: (values: TransactionFormValues) => Promise<Result<unknown, SaveTransactionError>>;
   /** Called after a successful save (typically navigates back). */
   onSaved: () => void;
-  /** Rendered under the submit button (e.g. a delete button when editing). */
-  footer?: ReactNode;
+  /**
+   * Rendered under the submit button (e.g. Delete when editing). It's a
+   * "render prop": a function that receives `leave`, so the footer can close
+   * the screen without triggering the "Discard changes?" prompt.
+   */
+  footer?: (leave: (navigate: () => void) => void) => ReactNode;
 }
 
 /**
@@ -50,6 +56,9 @@ export function TransactionForm({ initialValues, submitLabel, onSubmit, onSaved,
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const descriptionRef = useRef<TextInputInstance>(null);
+
+  // Prompts before leaving with unsaved edits (Cancel, swipe-down, Android back).
+  const { leave } = useConfirmDiscard(hasChanges(values, initialValues));
 
   // Computed once per mount, used for the quick-date chips.
   const [today] = useState(todayIso);
@@ -80,7 +89,7 @@ export function TransactionForm({ initialValues, submitLabel, onSubmit, onSaved,
     setSubmitting(false);
 
     if (result.ok) {
-      onSaved();
+      leave(onSaved); // saved, so close without asking
       return;
     }
     switch (result.error.kind) {
@@ -156,7 +165,7 @@ export function TransactionForm({ initialValues, submitLabel, onSubmit, onSaved,
       </View>
 
       <Button title={submitLabel} onPress={handleSubmit} loading={submitting} style={styles.submit} />
-      {footer}
+      {footer?.(leave)}
       {Object.values(errors).some(Boolean) && (
         <AppText variant="caption" color="expense" align="center">
           Please fix the highlighted fields.

@@ -35,7 +35,8 @@ export default function EditTransactionScreen() {
     );
   }
 
-  function confirmDelete() {
+  /** `leave` comes from the form, so closing after a delete skips the "Discard changes?" prompt. */
+  function confirmDelete(leave: (navigate: () => void) => void) {
     // Native confirmation dialog. Destructive actions should always ask first.
     Alert.alert('Delete transaction?', `"${transaction?.description}" will be permanently removed.`, [
       { text: 'Cancel', style: 'cancel' },
@@ -46,7 +47,7 @@ export default function EditTransactionScreen() {
           setDeleting(true);
           const result = await remove(id);
           if (result.ok) {
-            router.back();
+            leave(() => router.back());
           } else {
             setDeleting(false);
             Alert.alert("Couldn't delete", result.error.kind === 'storage' ? result.error.message : 'Please try again.');
@@ -62,16 +63,16 @@ export default function EditTransactionScreen() {
       submitLabel="Save changes"
       onSubmit={(values: TransactionFormValues) => update(id, values)}
       onSaved={() => router.back()}
-      footer={
+      footer={(leave) => (
         <Button
           title="Delete transaction"
           variant="danger"
           icon="trash-outline"
-          onPress={confirmDelete}
+          onPress={() => confirmDelete(leave)}
           loading={deleting}
           accessibilityHint="Asks for confirmation before deleting"
         />
-      }
+      )}
     />
   );
 }
