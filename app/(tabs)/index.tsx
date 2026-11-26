@@ -1,30 +1,49 @@
-import { FinanceBanners } from '@/components/app/FinanceBanners';
-import { AppText, Card, EmptyState, Screen } from '@/components/ui';
-import { useFinanceData } from '@/hooks/useFinance';
+import { router } from 'expo-router';
+import { useCallback } from 'react';
 
-/**
- * Dashboard (placeholder until Phase 4).
- * The counts prove the provider -> gate -> hook wiring works end to end.
- */
+import { FinanceBanners } from '@/components/app/FinanceBanners';
+import { BalanceCard } from '@/components/dashboard/BalanceCard';
+import { MonthSummaryCard } from '@/components/dashboard/MonthSummaryCard';
+import { RecentTransactionsCard } from '@/components/dashboard/RecentTransactionsCard';
+import { EmptyState, Screen } from '@/components/ui';
+import { useDashboard } from '@/hooks/useDashboard';
+
+const openNew = () => router.push('/transaction/new');
+// `navigate` switches to the existing tab instead of pushing a duplicate screen.
+const openAll = () => router.navigate('/transactions');
+
+/** Dashboard: a thin screen. All numbers come from useDashboard(). */
 export default function DashboardScreen() {
-  const { transactions, budgets } = useFinanceData();
+  const dashboard = useDashboard();
+  const openTransaction = useCallback((id: string) => router.push(`/transaction/${id}`), []);
+
+  if (!dashboard.hasTransactions) {
+    return (
+      <Screen>
+        <FinanceBanners />
+        <BalanceCard totals={dashboard.allTime} />
+        <EmptyState
+          icon="sparkles-outline"
+          title="Welcome to Finance Tracker"
+          message="Add your income and expenses to see your balance, monthly spending and trends here."
+          action={{ label: 'Add your first transaction', onPress: openNew }}
+        />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
       <FinanceBanners />
-      <Card>
-        <AppText variant="label" color="secondary">
-          Stored on this device
-        </AppText>
-        <AppText variant="title">
-          {transactions.length} transactions · {budgets.length} budgets
-        </AppText>
-      </Card>
-      <EmptyState
-        icon="analytics-outline"
-        title="Your dashboard is coming"
-        message="Balance, income, expenses and recent activity will appear here once you add transactions."
+      <BalanceCard totals={dashboard.allTime} />
+      <MonthSummaryCard
+        summary={dashboard.thisMonth}
+        previousMonth={dashboard.lastMonth}
+        comparison={dashboard.spendingChange}
+        topCategories={dashboard.topCategories}
+        otherCategoryCount={dashboard.otherCategoryCount}
       />
+      <RecentTransactionsCard transactions={dashboard.recent} onPressTransaction={openTransaction} onSeeAll={openAll} />
     </Screen>
   );
 }

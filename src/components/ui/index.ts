@@ -8,6 +8,7 @@ export { EmptyState } from './EmptyState';
 export { ErrorState, LoadingState } from './FullScreenState';
 export { HeaderButton } from './HeaderButton';
 export { Icon, type IconName } from './Icon';
+export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
 export { SearchField } from './SearchField';
 export { SegmentedControl, type SegmentOption } from './SegmentedControl';

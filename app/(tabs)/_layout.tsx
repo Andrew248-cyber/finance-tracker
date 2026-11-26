@@ -36,7 +36,10 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dashboard', tabBarIcon: tabIcon('home-outline', 'home') }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: 'Dashboard', tabBarIcon: tabIcon('home-outline', 'home'), headerRight: addTransactionButton }}
+      />
       <Tabs.Screen
         name="transactions"
         options={{
