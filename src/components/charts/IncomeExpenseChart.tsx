@@ -9,6 +9,8 @@ import { formatCents, formatCompactCents } from '@/utils/money';
 
 const CHART_HEIGHT = 160;
 const AXIS_WIDTH = 44;
+/** Box height for y-axis labels; must fit one line of caption text. */
+const TICK_LABEL_HEIGHT = 20;
 
 interface IncomeExpenseChartProps {
   months: MonthSummary[];
@@ -34,9 +36,9 @@ export function IncomeExpenseChart({ months, maxCents, selectedMonth, onSelectMo
   return (
     <View>
       <View style={styles.chartRow}>
-        {/* Y-axis labels. Each sits in a ZERO-height View placed exactly at its
-            gridline; justifyContent: 'center' then centers the text on that line,
-            however tall the text is (including with large accessibility fonts). */}
+        {/* Y-axis labels. Each sits in a fixed-height box whose CENTER is on its
+            gridline: the box's bottom edge is placed at the line, then pulled down
+            by half its height (negative marginBottom). Text is centered inside. */}
         <View style={[styles.axis, { height: CHART_HEIGHT }]}>
           {ticks.map((t) => (
             <View key={t} style={[styles.tickAnchor, { bottom: tickPosition(t, maxCents) }]}>
@@ -115,7 +117,14 @@ const styles = StyleSheet.create({
   // their height beyond the plot area now that they're centered on gridlines.
   chartRow: { flexDirection: 'row', paddingTop: spacing.sm },
   axis: { width: AXIS_WIDTH, paddingRight: spacing.xs },
-  tickAnchor: { position: 'absolute', left: 0, right: spacing.xs, height: 0, justifyContent: 'center' },
+  tickAnchor: {
+    position: 'absolute',
+    left: 0,
+    right: spacing.xs,
+    height: TICK_LABEL_HEIGHT,
+    marginBottom: -TICK_LABEL_HEIGHT / 2,
+    justifyContent: 'center',
+  },
   axisLabel: { textAlign: 'right', fontVariant: ['tabular-nums'] },
   plot: { flex: 1, flexDirection: 'row', alignItems: 'flex-end' },
   gridline: {
