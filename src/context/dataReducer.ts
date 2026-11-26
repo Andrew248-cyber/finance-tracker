@@ -16,7 +16,9 @@ export type DataAction =
   | { type: 'transaction/updated'; transaction: Transaction }
   | { type: 'transaction/deleted'; id: string }
   | { type: 'budget/set'; budget: Budget }
-  | { type: 'budget/removed'; categoryId: ExpenseCategoryId };
+  | { type: 'budget/removed'; categoryId: ExpenseCategoryId }
+  /** Replace everything (restore from backup). Data must already be validated. */
+  | { type: 'data/restored'; data: FinanceData };
 
 /**
  * A reducer is a PURE function: (state, action) => newState.
@@ -58,6 +60,9 @@ export function dataReducer(data: FinanceData, action: DataAction): FinanceData 
       if (budgets.length === data.budgets.length) return data;
       return { ...data, budgets };
     }
+
+    case 'data/restored':
+      return action.data;
 
     default:
       return assertNever(action);

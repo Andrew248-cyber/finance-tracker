@@ -4,11 +4,12 @@ import { colors, radii, spacing } from '@/theme';
 import { AppText, type TextColor } from './AppText';
 import { Icon, type IconName } from './Icon';
 
-type BannerTone = 'error' | 'warning';
+type BannerTone = 'error' | 'warning' | 'success';
 
 const TONES: Record<BannerTone, { bg: string; fg: string; text: TextColor; icon: IconName }> = {
   error: { bg: colors.expenseSoft, fg: colors.expense, text: 'expense', icon: 'alert-circle' },
   warning: { bg: colors.warningSoft, fg: colors.warning, text: 'warning', icon: 'warning' },
+  success: { bg: colors.incomeSoft, fg: colors.income, text: 'income', icon: 'checkmark-circle' }, // 4.57:1
 };
 
 interface BannerProps {

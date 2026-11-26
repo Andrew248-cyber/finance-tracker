@@ -3,8 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SCHEMA_VERSION, STORAGE_KEYS } from '@/constants/storage';
 import type { FinanceData } from '@/types/finance';
 import { err, ok, type Result } from '@/types/result';
-import { migrateToCurrent } from './migrations';
-import { isBudget, isTransaction } from './schema';
+import { decodeFinanceData } from './decode';
 
 /**
  * The repository is the ONLY module that knows AsyncStorage exists.
@@ -80,9 +79,10 @@ export function createFinanceRepository(storage: KeyValueStorage = AsyncStorage)
         return err({ code: 'corrupt', message: 'Saved data is unreadable. A backup copy was kept.' });
       }
 
-      const migrated = migrateToCurrent(parsed);
-      if (!migrated.ok) {
-        if (migrated.error === 'newer_version') {
+      // Shared with backup restore: migrate, validate each record, drop duplicates.
+      const decoded = decodeFinanceData(parsed);
+      if (!decoded.ok) {
+        if (decoded.error === 'newer_version') {
           return err({
             code: 'newer_version',
             message: 'Your data was saved by a newer version of the app. Please update the app.',
@@ -92,20 +92,9 @@ export function createFinanceRepository(storage: KeyValueStorage = AsyncStorage)
         return err({ code: 'corrupt', message: 'Saved data is in an unknown format. A backup copy was kept.' });
       }
 
-      const { transactions, budgets } = migrated.data;
-      const rawTransactions: unknown[] = Array.isArray(transactions) ? transactions : [];
-      const rawBudgets: unknown[] = Array.isArray(budgets) ? budgets : [];
-
-      // Keep valid records and skip broken ones. One bad record shouldn't
-      // make the user lose access to everything else.
-      const validTransactions = rawTransactions.filter(isTransaction);
-      const validBudgets = rawBudgets.filter(isBudget);
-      const droppedRecords =
-        rawTransactions.length - validTransactions.length + (rawBudgets.length - validBudgets.length);
-
-      if (droppedRecords > 0) await backupCorrupt(raw);
-
-      return ok({ data: { transactions: validTransactions, budgets: validBudgets }, droppedRecords });
+      // Some records were skipped. Keep the original so nothing is permanently lost.
+      if (decoded.data.droppedRecords > 0) await backupCorrupt(raw);
+      return ok(decoded.data);
     },
 
     async save(data) {

@@ -21,6 +21,10 @@ function tabIcon(outline: IconName, filled: IconName) {
   };
 }
 
+const dataButton = () => (
+  <HeaderButton icon="settings-outline" accessibilityLabel="Data and backup" onPress={() => router.push('/settings')} />
+);
+
 const addTransactionButton = () => (
   <HeaderButton icon="add" accessibilityLabel="Add transaction" onPress={() => router.push('/transaction/new')} />
 );
@@ -40,7 +44,12 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Dashboard', tabBarIcon: tabIcon('home-outline', 'home'), headerRight: addTransactionButton }}
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: tabIcon('home-outline', 'home'),
+          headerLeft: dataButton,
+          headerRight: addTransactionButton,
+        }}
       />
       <Tabs.Screen
         name="transactions"

@@ -11,6 +11,9 @@ const cancelButton = () => (
   <HeaderButton label="Cancel" accessibilityLabel="Cancel" onPress={() => router.back()} />
 );
 
+/** "Done" for modals that don't edit anything (nothing to cancel). */
+const doneButton = () => <HeaderButton label="Done" accessibilityLabel="Done" onPress={() => router.back()} />;
+
 /**
  * Root layout: wraps EVERY route. This is where app-wide providers go.
  *
@@ -41,6 +44,10 @@ export default function RootLayout() {
           <Stack.Screen
             name="transaction/[id]"
             options={{ presentation: 'modal', title: 'Edit transaction', headerLeft: cancelButton }}
+          />
+          <Stack.Screen
+            name="settings"
+            options={{ presentation: 'modal', title: 'Data & backup', headerLeft: doneButton }}
           />
           <Stack.Screen
             name="budget/[categoryId]"

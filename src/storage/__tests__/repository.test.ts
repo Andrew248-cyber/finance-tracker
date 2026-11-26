@@ -171,3 +171,16 @@ describe('financeRepository', () => {
     });
   });
 });
+
+describe('financeRepository: duplicates', () => {
+  it('drops records with duplicate ids (and duplicate budget categories) on load', async () => {
+    const storage = createMemoryStorage({
+      [STORAGE_KEYS.data]: envelope({
+        transactions: [expense, { ...expense, description: 'same id' }, income],
+        budgets: [budget, { ...budget, monthlyLimitCents: 1 }],
+      }),
+    });
+    const result = await createFinanceRepository(storage).load();
+    expect(result).toEqual({ ok: true, data: { data: sampleData, droppedRecords: 2 } });
+  });
+});

@@ -105,3 +105,11 @@ describe('dataReducer: unknown actions', () => {
     expect(() => dataReducer(withData({}), bogus)).toThrow('Unhandled action');
   });
 });
+
+describe('dataReducer: restore', () => {
+  it('replaces all data with the restored data', () => {
+    const before = withData({ transactions: [lunch], budgets: [foodBudget] });
+    const restored = { transactions: [paycheck], budgets: [] };
+    expect(dataReducer(before, { type: 'data/restored', data: restored })).toBe(restored);
+  });
+});
