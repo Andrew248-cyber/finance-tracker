@@ -25,6 +25,7 @@ export const colors = {
 
   incomeSoft: '#DCFCE7',
   expenseSoft: '#FEE2E2',
+  expenseSoftPressed: '#FECACA',
   warningSoft: '#FEF3C7',
 } as const;
 
