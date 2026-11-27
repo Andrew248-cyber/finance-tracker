@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs automatically after every `git commit` in this repo (enabled with:
+#   git config core.hooksPath .githooks
+# which is a per-computer setting; cloning the repo does NOT turn it on).
+#
+# Pushes commits on master to GitHub right away, which then triggers CI.
+# If the push fails (e.g. offline), the commit is still safe locally:
+# just run `git push` later.
+
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "master" ]; then
+  echo "post-commit: pushing to GitHub..."
+  if git push --quiet origin master; then
+    echo "post-commit: pushed. CI results: https://github.com/Andrew248-cyber/finance-tracker/actions"
+  else
+    echo "post-commit: push failed. Your commit is saved locally; run 'git push' when you're back online."
+  fi
+fi

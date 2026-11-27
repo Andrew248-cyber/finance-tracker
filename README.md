@@ -22,6 +22,11 @@ npx expo start --tunnel   # if your phone can't reach your PC over Wi-Fi
 
 Before committing: `npm run typecheck && npm run lint && npm test`.
 
+## CI and auto-push
+
+- **Auto-push:** after each commit on `master`, `.githooks/post-commit` pushes to GitHub. This is a per-computer setting; turn it on with `git config core.hooksPath .githooks`.
+- **CI:** every push runs `.github/workflows/ci.yml` on GitHub (install, typecheck, lint, tests, Android bundle). Results are in the repo's **Actions** tab, and GitHub emails you if a run fails.
+
 ## Architecture
 
 Data flows one way. Each layer only talks to the one below it.
