@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText, Banner, Button, Card, Icon, Screen } from '@/components/ui';
+import { useAuth } from '@/hooks/useAuth';
 import { useBackup, type PreparedRestore } from '@/hooks/useBackup';
 import type { BackupSummary } from '@/services/backup';
 import type { Result } from '@/types/result';
@@ -22,6 +23,8 @@ function describe(summary: BackupSummary): string {
 /** Route: /settings (modal). Export a backup or CSV, or restore from a backup file. */
 export default function SettingsScreen() {
   const { current, exportBackup, exportCsv, prepareRestore, restore } = useBackup();
+  const { state: auth, signOut } = useAuth();
+  const email = auth.status === 'signedIn' ? auth.user.email : '';
   const [busy, setBusy] = useState<Busy>(null);
   const [notice, setNotice] = useState<Notice>(null);
   const hasData = current.transactionCount + current.budgetCount > 0;
@@ -71,9 +74,35 @@ export default function SettingsScreen() {
     );
   }
 
+  function confirmSignOut() {
+    Alert.alert('Sign out?', 'You can sign back in any time with your email and password.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: async () => {
+          // On success the root layout's guard switches to the sign-in screen.
+          const result = await signOut();
+          if (!result.ok && result.error.kind === 'auth') setNotice({ tone: 'error', message: result.error.message });
+        },
+      },
+    ]);
+  }
+
   return (
     <Screen>
       {notice && <Banner tone={notice.tone} message={notice.message} onDismiss={() => setNotice(null)} />}
+
+      <Card style={styles.card}>
+        <View style={styles.row}>
+          <Icon name="person-circle-outline" size={22} color={colors.primary} />
+          <AppText variant="heading">Account</AppText>
+        </View>
+        <AppText color="secondary" numberOfLines={1}>
+          {email}
+        </AppText>
+        <Button title="Sign out" variant="secondary" icon="log-out-outline" onPress={confirmSignOut} disabled={busy !== null} />
+      </Card>
 
       <Card style={styles.card}>
         <View style={styles.row}>

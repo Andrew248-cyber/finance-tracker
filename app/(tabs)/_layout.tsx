@@ -22,7 +22,7 @@ function tabIcon(outline: IconName, filled: IconName) {
 }
 
 const dataButton = () => (
-  <HeaderButton icon="settings-outline" accessibilityLabel="Data and backup" onPress={() => router.push('/settings')} />
+  <HeaderButton icon="settings-outline" accessibilityLabel="Account and data" onPress={() => router.push('/settings')} />
 );
 
 const addTransactionButton = () => (

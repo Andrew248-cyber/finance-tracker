@@ -2,8 +2,10 @@ import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { FinanceGate } from '@/components/app/FinanceGate';
-import { ErrorState, HeaderButton } from '@/components/ui';
+import { ErrorState, HeaderButton, LoadingState } from '@/components/ui';
+import { AuthProvider } from '@/context/AuthProvider';
 import { FinanceProvider } from '@/context/FinanceProvider';
+import { useAuth } from '@/hooks/useAuth';
 import { colors } from '@/theme';
 
 /** "Cancel" for modals. iOS modals have no back arrow, so users need a visible way out. */
@@ -17,24 +19,55 @@ const doneButton = () => <HeaderButton label="Done" accessibilityLabel="Done" on
 /**
  * Root layout: wraps EVERY route. This is where app-wide providers go.
  *
- *   FinanceProvider   loads data and owns state
- *     FinanceGate     loading / error / ready
- *       Stack         root navigator: (tabs) plus modal screens on top
+ *   AuthProvider        who is logged in (Supabase session)
+ *     FinanceProvider   loads data and owns state
+ *       RootNavigator   picks which screens exist, based on login state
  */
 export default function RootLayout() {
   return (
-    <FinanceProvider>
-      <StatusBar style="dark" />
-      <FinanceGate>
-        <Stack
-          screenOptions={{
-            contentStyle: { backgroundColor: colors.background },
-            headerStyle: { backgroundColor: colors.surface },
-            headerTitleStyle: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
-            headerTintColor: colors.primary,
-            headerShadowVisible: false,
-          }}
-        >
+    <AuthProvider>
+      <FinanceProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </FinanceProvider>
+    </AuthProvider>
+  );
+}
+
+function RootNavigator() {
+  const { state } = useAuth();
+
+  if (state.status === 'loading') return <LoadingState message="Checking your account…" />;
+  if (state.status === 'unconfigured') {
+    return (
+      <ErrorState
+        icon="construct-outline"
+        title="Server not configured"
+        message="Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY to .env.local (see .env.example), then restart with: npx expo start --clear"
+      />
+    );
+  }
+
+  const signedIn = state.status === 'signedIn';
+
+  return (
+    <FinanceGate>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.surface },
+          headerTitleStyle: { fontSize: 17, fontWeight: '600', color: colors.textPrimary },
+          headerTintColor: colors.primary,
+          headerShadowVisible: false,
+        }}
+      >
+        {/*
+          Stack.Protected: screens inside only exist while `guard` is true.
+          Signing in/out flips the guards and Expo Router redirects for us.
+          This is UI-level protection only; the REAL protection is Row Level
+          Security in the database (supabase/migrations).
+        */}
+        <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           {/* presentation: 'modal' slides up from the bottom (iOS sheet; Android full screen). */}
           <Stack.Screen
@@ -47,15 +80,19 @@ export default function RootLayout() {
           />
           <Stack.Screen
             name="settings"
-            options={{ presentation: 'modal', title: 'Data & backup', headerLeft: doneButton }}
+            options={{ presentation: 'modal', title: 'Account & data', headerLeft: doneButton }}
           />
           <Stack.Screen
             name="budget/[categoryId]"
             options={{ presentation: 'modal', title: 'Budget', headerLeft: cancelButton }}
           />
-        </Stack>
-      </FinanceGate>
-    </FinanceProvider>
+        </Stack.Protected>
+
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        </Stack.Protected>
+      </Stack>
+    </FinanceGate>
   );
 }
 
